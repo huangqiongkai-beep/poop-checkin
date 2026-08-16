@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💩 拉屎打卡</title>
+<style>
+  :root{
+    --bg:#f6f3ee;
+    --card:#ffffff;
+    --text:#3f3a34;
+    --text-2:#98907f;
+    --accent:#e8890c;
+    --accent-deep:#c96f08;
+    --accent-soft:#fdf1de;
+    --line:#eee7db;
+    --danger:#e5484d;
+    --shadow:0 1px 2px rgba(80,60,30,.04), 0 10px 30px rgba(80,60,30,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding:32px 16px 48px;
+  }
+  .wrap{max-width:520px;margin:0 auto;}
+  header{padding:6px 4px 20px;}
+  h1{font-size:26px;font-weight:800;letter-spacing:.5px;}
+  .sub{margin-top:6px;color:var(--text-2);font-size:14px;}
+  .card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:22px;}
+  .today-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;gap:12px;flex-wrap:wrap;}
+  .today-date{font-size:14px;color:var(--text-2);}
+  .today-count{font-size:15px;font-weight:600;white-space:nowrap;}
+  .today-count b{color:var(--accent-deep);font-size:20px;}
+  .poop-btn{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    width:132px;height:132px;margin:0 auto;border:none;border-radius:50%;cursor:pointer;
+    background:linear-gradient(145deg,#f5a623,#e07b0c);color:#fff;
+    box-shadow:0 10px 24px rgba(224,123,12,.35), inset 0 -4px 8px rgba(0,0,0,.08);
+    transition:transform .12s ease, box-shadow .12s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .poop-btn:hover{box-shadow:0 14px 30px rgba(224,123,12,.42), inset 0 -4px 8px rgba(0,0,0,.08);}
+  .poop-btn:active{transform:scale(.93);}
+  .poop-emoji{font-size:44px;line-height:1;}
+  .poop-label{font-size:14px;font-weight:600;}
+  .poop-btn.pop{animation:pop .45s ease;}
+  @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .today-list{margin-top:22px;}
+  .today-empty{text-align:center;color:var(--text-2);font-size:14px;padding:12px 0 4px;}
+  .rec-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#faf7f1;border:1px solid var(--line);border-radius:14px;margin-top:8px;}
+  .rec-row:first-child{margin-top:0;}
+  .rec-dot{font-size:16px;}
+  .rec-time{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;}
+  .rec-nth{flex:1;color:var(--text-2);font-size:13px;}
+  .rec-del{
+    width:26px;height:26px;border:none;border-radius:50%;background:#f3e9dd;color:#b08a5e;
+    cursor:pointer;font-size:12px;line-height:1;transition:background .15s,color .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .rec-del:hover{background:var(--danger);color:#fff;}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;}
+  .stat{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px 10px;text-align:center;}
+  .stat-num{font-size:24px;font-weight:800;color:var(--accent-deep);font-variant-numeric:tabular-nums;}
+  .stat-label{margin-top:4px;font-size:12px;color:var(--text-2);}
+  .cal-card{margin-top:16px;}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .cal-title{font-size:16px;font-weight:700;}
+  .cal-nav{
+    width:32px;height:32px;border:none;border-radius:50%;background:#faf7f1;color:var(--text);
+    font-size:18px;cursor:pointer;line-height:1;transition:background .15s,color .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .cal-nav:hover{background:var(--accent-soft);color:var(--accent-deep);}
+  .cal-week{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:var(--text-2);font-size:12px;margin-bottom:6px;}
+  .cal-week span{padding:4px 0;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;column-gap:2px;}
+  .cal-day{height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;font-size:14px;}
+  .cal-day.empty{background:transparent;}
+  .cal-day.has{background:var(--accent-soft);}
+  .cal-day .num{font-variant-numeric:tabular-nums;}
+  .cal-day.future .num{color:#d8d0c2;}
+  .cal-day.today{outline:2px solid var(--accent);outline-offset:-2px;}
+  .cal-day.today .num{font-weight:800;color:var(--accent-deep);}
+  .cal-day .cnt{margin-top:3px;min-width:18px;font-size:10px;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:1px 5px;text-align:center;line-height:1.4;}
+  footer{margin-top:24px;text-align:center;color:#c2b9aa;font-size:12px;line-height:1.8;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>💩 拉屎打卡</h1>
+    <div class="sub">每天记录一下，了解自己的肠胃规律</div>
+  </header>
+
+  <section class="card">
+    <div class="today-head">
+      <div class="today-date" id="todayDate">—</div>
+      <div class="today-count" id="todayCount">今天已拉 <b>0</b> 次</div>
+    </div>
+    <button class="poop-btn" id="poopBtn" aria-label="打卡">
+      <span class="poop-emoji">💩</span>
+      <span class="poop-label">点我打卡</span>
+    </button>
+    <div class="today-list" id="todayList"></div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-num" id="statMonth">0</div><div class="stat-label">本月次数</div></div>
+    <div class="stat"><div class="stat-num" id="statWeek">0.0</div><div class="stat-label">近 7 天日均</div></div>
+    <div class="stat"><div class="stat-num" id="statStreak">0</div><div class="stat-label">最长连续（天）</div></div>
+  </section>
+
+  <section class="card cal-card">
+    <div class="cal-head">
+      <button class="cal-nav" id="calPrev" aria-label="上个月">‹</button>
+      <div class="cal-title" id="calTitle">—</div>
+      <button class="cal-nav" id="calNext" aria-label="下个月">›</button>
+    </div>
+    <div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+    <div class="cal-grid" id="calGrid"></div>
+  </section>
+
+  <footer>数据仅保存在本机浏览器，不会上传到任何服务器 🫶</footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var STORAGE_KEY = 'poop-records';
+  var records = loadRecords();
+  var now = new Date();
+  var viewYear = now.getFullYear();
+  var viewMonth = now.getMonth();
+
+  function pad(n){ return String(n).padStart(2, '0'); }
+  function toDateStr(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function toTimeStr(d){ return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function today(){ return toDateStr(new Date()); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+
+  function loadRecords(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if(!Array.isArray(arr)) return [];
+      return arr.filter(function(r){ return r && r.id && r.date && r.time; });
+    }catch(e){ return []; }
+  }
+  function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+
+  // ---------- 当天打卡 ----------
+  function renderToday(){
+    var t = today();
+    var list = records.filter(function(r){ return r.date === t; }).sort(function(a,b){ return a.ts - b.ts; });
+    document.getElementById('todayCount').innerHTML = '今天已拉 <b>' + list.length + '</b> 次';
+
+    var d = new Date();
+    var week = ['日','一','二','三','四','五','六'][d.getDay()];
+    document.getElementById('todayDate').textContent = (d.getMonth()+1) + '月' + d.getDate() + '日 · 星期' + week;
+
+    var box = document.getElementById('todayList');
+    if(list.length === 0){
+      box.innerHTML = '<div class="today-empty">今天还没打卡，拉完记得回来点一下 🫡</div>';
+      return;
+    }
+    var html = '';
+    for(var i=0;i<list.length;i++){
+      var r = list[i];
+      html += '<div class="rec-row">'
+        + '<span class="rec-dot">💩</span>'
+        + '<span class="rec-time">' + esc(r.time) + '</span>'
+        + '<span class="rec-nth">第 ' + (i+1) + ' 次</span>'
+        + '<button class="rec-del" data-id="' + esc(r.id) + '" aria-label="删除这条记录">✕</button>'
+        + '</div>';
+    }
+    box.innerHTML = html;
+    box.querySelectorAll('.rec-del').forEach(function(btn){
+      btn.addEventListener('click', function(){ deleteRecord(btn.getAttribute('data-id')); });
+    });
+  }
+
+  function addRecord(){
+    var d = new Date();
+    records.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      date: toDateStr(d),
+      time: toTimeStr(d),
+      ts: d.getTime()
+    });
+    save();
+    renderAll();
+    var btn = document.getElementById('poopBtn');
+    btn.classList.remove('pop');
+    void btn.offsetWidth; // 重启动画
+    btn.classList.add('pop');
+  }
+
+  function deleteRecord(id){
+    records = records.filter(function(r){ return r.id !== id; });
+    save();
+    renderAll();
+  }
+
+  // ---------- 统计 ----------
+  function lastNDateStrs(n){
+    var arr = [];
+    var base = new Date();
+    for(var i = n - 1; i >= 0; i--){
+      arr.push(toDateStr(new Date(base.getFullYear(), base.getMonth(), base.getDate() - i)));
+    }
+    return arr;
+  }
+
+  function longestStreak(){
+    var days = [];
+    var seen = {};
+    records.forEach(function(r){ if(!seen[r.date]){ seen[r.date] = true; days.push(r.date); } });
+    days.sort();
+    if(days.length === 0) return 0;
+    var best = 1, cur = 1;
+    for(var i = 1; i < days.length; i++){
+      var diff = (Date.parse(days[i]) - Date.parse(days[i-1])) / 86400000;
+      if(diff === 1){ cur++; if(cur > best) best = cur; }
+      else { cur = 1; }
+    }
+    return best;
+  }
+
+  function renderStats(){
+    var t = today();
+    var monthTotal = records.filter(function(r){ return r.date.indexOf(t.slice(0,7)) === 0; }).length;
+
+    var last7 = lastNDateStrs(7);
+    var weekSet = {};
+    last7.forEach(function(ds){ weekSet[ds] = true; });
+    var weekTotal = records.filter(function(r){ return weekSet[r.date]; }).length;
+    var weekAvg = (weekTotal / 7).toFixed(1);
+
+    document.getElementById('statMonth').textContent = monthTotal;
+    document.getElementById('statWeek').textContent = weekAvg;
+    document.getElementById('statStreak').textContent = longestStreak();
+  }
+
+  // ---------- 日历 ----------
+  function renderCalendar(){
+    document.getElementById('calTitle').textContent = viewYear + '年' + (viewMonth + 1) + '月';
+    var first = new Date(viewYear, viewMonth, 1);
+    var offset = (first.getDay() + 6) % 7; // 周一开头
+    var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    var prefix = viewYear + '-' + pad(viewMonth + 1);
+
+    var counts = {};
+    records.forEach(function(r){
+      if(r.date.indexOf(prefix) === 0) counts[r.date] = (counts[r.date] || 0) + 1;
+    });
+
+    var t = today();
+    var html = '';
+    for(var i = 0; i < offset; i++) html += '<div class="cal-day empty"></div>';
+    for(var day = 1; day <= daysInMonth; day++){
+      var ds = prefix + '-' + pad(day);
+      var c = counts[ds] || 0;
+      var cls = ['cal-day'];
+      if(c > 0) cls.push('has');
+      if(ds === t) cls.push('today');
+      if(ds > t) cls.push('future');
+      html += '<div class="' + cls.join(' ') + '"><span class="num">' + day + '</span>'
+        + (c > 0 ? '<span class="cnt">' + c + '</span>' : '') + '</div>';
+    }
+    document.getElementById('calGrid').innerHTML = html;
+  }
+
+  function changeMonth(delta){
+    viewMonth += delta;
+    if(viewMonth < 0){ viewMonth = 11; viewYear--; }
+    if(viewMonth > 11){ viewMonth = 0; viewYear++; }
+    renderCalendar();
+  }
+
+  function renderAll(){ renderToday(); renderStats(); renderCalendar(); }
+
+  // ---------- 事件 ----------
+  document.getElementById('poopBtn').addEventListener('click', addRecord);
+  document.getElementById('calPrev').addEventListener('click', function(){ changeMonth(-1); });
+  document.getElementById('calNext').addEventListener('click', function(){ changeMonth(1); });
+  window.addEventListener('focus', renderAll);
+  setInterval(renderAll, 60000); // 跨天时自动刷新
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
